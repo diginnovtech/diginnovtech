@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DIGINNOV Technologies</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;600&family=Manrope:wght@400;500;700&display=swap">
+<style>
+:root{--red:#ef102f;--ink:#f2f2f2;--mute:#8a8a90;--line:#212125;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:#000;color:var(--ink);font:400 17px/1.65 Manrope,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:clamp(26px,4.4vw,64px);max-width:17em}
+.red{color:var(--red)}
+.mute{color:var(--mute)}
+.sec{position:relative;z-index:2;padding:14vh 5vw}
+.lead{max-width:520px;color:var(--mute);margin-top:22px}
+/* HUD */
+.hud{position:fixed;inset:max(14px,env(safe-area-inset-top,0px)) 14px 14px;z-index:40;pointer-events:none;font-size:13px;color:rgba(255,255,255,.7)}
+.hud i{position:absolute;width:22px;height:22px;border:0 solid var(--red)}
+.hud .a{top:0;left:0;border-width:2px 0 0 2px}.hud .b{top:0;right:0;border-width:2px 2px 0 0}.hud .c{bottom:0;left:0;border-width:0 0 2px 2px}.hud .d{bottom:0;right:0;border-width:0 2px 2px 0}
+.hud span{position:absolute;padding:0 32px;white-space:nowrap}
+.hud .t1{top:0;left:0}.hud .t2{top:0;right:0}.hud .t3{bottom:0;left:0}.hud .t4{bottom:0;right:0}
+.hud b{font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:bl 1.2s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+@media(max-width:700px){.hud .t3,.hud .t2{display:none}}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:34px 7vw 14px;background:linear-gradient(#000 40%,transparent)}
+.brand{display:flex;gap:10px;align-items:center;font:600 15px Unbounded,sans-serif}
+.brand svg{width:26px;height:30px}
+nav ul{display:flex;gap:28px;list-style:none;padding:0;font-size:15px;color:var(--mute)}
+nav ul a:hover{color:#fff}
+.btn{display:inline-block;padding:14px 28px;border-radius:4px;background:var(--red);color:#fff;font-weight:700;font-size:15px;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(239,16,47,.45)}
+.btn.g{background:none;border:1px solid #3a3a3f}.btn.g:hover{border-color:var(--red);box-shadow:none}
+@media(max-width:760px){nav ul{display:none}}
+/* hero */
+#hero{height:230vh;position:relative;z-index:2}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;padding:0 9vw}
+.floor{position:absolute;left:-60%;right:-60%;bottom:-2%;height:58%;transform:perspective(420px) rotateX(64deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,rgba(239,16,47,.55) 0 1px,transparent 1px 80px),repeating-linear-gradient(0deg,rgba(239,16,47,.55) 0 1px,transparent 1px 80px);animation:fly 2.4s linear infinite;-webkit-mask-image:linear-gradient(transparent,#000 75%);mask-image:linear-gradient(transparent,#000 75%)}
+@keyframes fly{to{background-position:0 80px,0 80px}}
+#ring{position:absolute;right:12vw;bottom:36%;width:clamp(90px,16vw,230px);aspect-ratio:1;border-radius:50%;border:clamp(10px,1.8vw,26px) solid var(--red);box-shadow:0 0 90px rgba(239,16,47,.55),inset 0 0 70px rgba(239,16,47,.35);will-change:transform}
+.cross{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;opacity:.35}
+.cross::before,.cross::after{content:"";position:absolute;background:#fff}.cross::before{left:50%;top:0;bottom:0;width:1px}.cross::after{top:50%;left:0;right:0;height:1px}
+h1{position:relative;font-size:clamp(26px,6.6vw,104px);line-height:1.04;font-weight:600}
+h1 span{display:block;overflow:hidden}h1 span>em{display:block;font-style:normal;transform:translateY(105%);animation:up 1s cubic-bezier(.2,.8,.2,1) forwards}
+h1 span:nth-child(2)>em{animation-delay:.12s}h1 span:nth-child(3)>em{animation-delay:.24s}
+@keyframes up{to{transform:none}}
+.fill{color:transparent;-webkit-text-stroke:1.5px var(--red);background:linear-gradient(var(--red),var(--red)) no-repeat 0 0/var(--f,0%) 100%;-webkit-background-clip:text;background-clip:text}
+.sub{position:relative;max-width:470px;margin:28px 0 32px;color:#b6b6bb}
+.row{display:flex;gap:14px;flex-wrap:wrap;position:relative}
+/* manifesto */
+.man{font:600 clamp(22px,3.5vw,50px)/1.28 Unbounded,sans-serif;letter-spacing:-.02em;max-width:22em}
+.man span{color:#2a2a2e;transition:color .35s}.man span.on{color:#fff}.man span.on.k{color:var(--red)}
+/* services */
+.acc{border-top:1px solid var(--line)}
+.acc>div{border-bottom:1px solid var(--line);position:relative}
+.acc>div::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);transform:scaleY(0);transition:transform .4s}
+.acc>div.open::before{transform:none}
+.hd{display:flex;align-items:center;gap:24px;width:100%;padding:28px 20px;transition:padding .3s}
+.hd h3{font-size:clamp(20px,3.3vw,44px);flex:1;transition:color .3s}
+.hd small{color:var(--mute);font-size:15px;max-width:300px}
+.hd .pl{width:28px;height:28px;position:relative;flex:none;transition:transform .4s}
+.hd .pl::before,.hd .pl::after{content:"";position:absolute;background:var(--red);left:0;right:0;top:50%;height:2px}.hd .pl::after{transform:rotate(90deg)}
+.open .pl{transform:rotate(45deg)}
+.hd:hover{padding-left:34px}.hd:hover h3,.open h3{color:var(--red)}
+.bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}.open .bd{grid-template-rows:1fr}
+.bd>div{overflow:hidden}
+.in{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;padding:0 20px 34px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.chips b{font-weight:500;font-size:14px;padding:7px 16px;border:1px solid #38383d;border-radius:99px}
+@media(max-width:760px){.hd small{display:none}.in{grid-template-columns:1fr}}
+/* 360 */
+.pano{position:relative;height:clamp(300px,52vh,480px);margin-top:6vh;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:grab;background:linear-gradient(#000 30%,#2a0309 78%,#ef102f 100%);touch-action:pan-y;user-select:none}
+.pano:active{cursor:grabbing}
+.pin{position:absolute;bottom:0;left:0;height:100%;display:flex;align-items:flex-end;will-change:transform}
+.bl{flex:none;background:linear-gradient(#18181b,#08080a);border:1px solid #26262b;border-bottom:0;background-image:radial-gradient(rgba(239,16,47,.55) 1px,transparent 1.4px);background-size:12px 14px;margin-right:3px;position:relative}
+.hs{position:absolute;left:50%;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);cursor:pointer}
+.hs::before{content:"";position:absolute;inset:-8px;border:2px solid var(--red);border-radius:50%;animation:pu 1.8s infinite}
+.hs::after{content:attr(data-l);position:absolute;left:26px;top:-3px;font-size:13px;white-space:nowrap;background:#000;padding:2px 10px;border:1px solid var(--red);border-radius:99px;opacity:0;transition:opacity .3s}
+.hs:hover::after{opacity:1}
+@keyframes pu{from{transform:scale(.6);opacity:1}to{transform:scale(1.8);opacity:0}}
+.ro{position:absolute;top:18px;font-size:14px;background:rgba(0,0,0,.6);padding:4px 14px;border-radius:99px;backdrop-filter:blur(6px);pointer-events:none}
+/* process */
+.pr{position:relative;margin-top:8vh;padding-left:7vw;max-width:900px}
+.ln{position:absolute;left:12px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ln i{position:absolute;inset:0;background:var(--red);transform-origin:top;transform:scaleY(0)}
+.st{position:relative;padding-bottom:7vh;opacity:.3;transition:opacity .5s}.st.on{opacity:1}
+.st::before{content:"";position:absolute;left:calc(-7vw + 5px);top:10px;width:16px;height:16px;border-radius:50%;background:#000;border:2px solid var(--red);transition:background .4s}.st.on::before{background:var(--red)}
+.st h3{font-size:clamp(22px,3vw,38px)}.st p{color:var(--mute);max-width:520px;margin-top:10px}
+.st b{font:600 14px Manrope;color:var(--red);display:block;margin-bottom:6px}
+/* industries */
+.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:7vh;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.ind div{padding:34px 28px 40px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .35s,transform .35s}
+.ind div:hover{background:var(--red)}.ind div:hover p{color:#fff}
+.ind h3{font-size:20px}.ind p{color:var(--mute);font-size:15px;margin-top:10px;transition:color .3s}
+/* faq */
+.faq .hd h3{font:500 clamp(17px,2vw,24px)/1.3 Manrope,sans-serif;letter-spacing:0}.faq .hd{padding:22px 20px}
+.faq .bd p{padding:0 20px 26px;color:var(--mute);max-width:680px}
+/* cta */
+#go{text-align:center;padding:18vh 5vw 12vh;background:radial-gradient(ellipse at 50% 120%,rgba(239,16,47,.45),transparent 60%)}
+#go h2{margin:0 auto}#go .row{justify-content:center;margin-top:40px}
+footer{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:26px 7vw 70px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}.rv.v{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}h1 span>em{transform:none}}
+</style>
+</head>
+<body>
+<div class="hud" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>
+<span class="t1"><i class="dot" style="position:static"></i><b id="tc">00:00:00</b></span>
+<span class="t2">Altitude <b id="alt">0</b> m</span>
+<span class="t3" id="scn">Scene: Takeoff</span>
+<span class="t4">Flight <b id="pc">0</b>%</span></div>
+<nav><a class="brand" href="#top"><svg viewBox="0 0 80 90" fill="none" stroke="#ef102f"><path d="M40 28H34C16 28 8 44 8 58C8 76 24 86 40 86C54 86 64 74 64 60V28" stroke-width="13"/><circle cx="64" cy="10" r="7" stroke-width="5"/></svg>DIGINNOV</a>
+<ul><li><a href="#services">Services</a></li><li><a href="#tour">360 demo</a></li><li><a href="#process">Process</a></li><li><a href="#industries">Industries</a></li><li><a href="#faq">FAQ</a></li></ul><a class="btn" href="#go">Start a project</a></nav>
+
+<header id="hero" data-scene="Takeoff"><div class="stage" id="top">
+<div class="floor"></div><div id="ring"></div><div class="cross"></div>
+<div><h1><span><em>We make brands</em></span><span><em>you can</em></span><span><em class="fill" id="fl">walk into.</em></span></h1>
+<p class="sub">Marketing, branding, websites, drone films, 360° tours, 3D walkthroughs and virtual worlds. One team, one look, from first click to final frame.</p>
+<div class="row"><a class="btn" href="#go">Start a project</a><a class="btn g" href="#services">Explore services</a></div></div>
+</div></header>
+
+<section class="sec" id="about" data-scene="Approach"><p class="man" id="man">Most agencies show your business on a flat screen. We put your customers inside it: flying over the site, walking the rooms, exploring the store, and then finding you on every channel they use.</p></section>
+
+<section class="sec" id="services" data-scene="Services">
+<h2 class="rv">Eight services. <span class="red">One flight plan.</span></h2><p class="lead rv">Open any service to see what you get. Mix them into one campaign or start with a single one.</p>
+<div class="acc" id="sv" style="margin-top:7vh"></div></section>
+
+<section class="sec" id="tour" data-scene="360 view">
+<h2 class="rv">Try a 360° view <span class="red">right here.</span></h2><p class="lead rv">Drag to look around this sample skyline and hover the red points. Your tours work the same way, with your real location.</p>
+<div class="pano" id="pano"><div class="pin" id="pin"></div><span class="ro" style="left:18px">Drag to look around</span><span class="ro" style="right:18px">Heading <b id="hdg">000</b>°</span></div></section>
+
+<section class="sec" id="process" data-scene="Process">
+<h2 class="rv">From first call <span class="red">to launch.</span></h2>
+<div class="pr" id="pr"><div class="ln"><i id="lni"></i></div>
+<div class="st"><b>Step 1</b><h3>Discover</h3><p>We learn your business, your customers and your goals, then agree on what success looks like and how we will measure it.</p></div>
+<div class="st"><b>Step 2</b><h3>Design</h3><p>Concepts, scripts, storyboards and page layouts you can react to before anything expensive is built or shot.</p></div>
+<div class="st"><b>Step 3</b><h3>Produce</h3><p>Shooting, flying, modelling and coding. You see work in progress at every milestone and can steer it.</p></div>
+<div class="st"><b>Step 4</b><h3>Launch and grow</h3><p>We publish, promote and track what happens, then improve using real results, not guesses.</p></div></div></section>
+
+<section class="sec" id="industries" data-scene="Industries">
+<h2 class="rv">Built for businesses that <span class="red">sell a place or an experience.</span></h2>
+<div class="ind rv">
+<div><h3>Real estate</h3><p>Tours, walkthroughs and aerial films that sell a project before it is finished.</p></div>
+<div><h3>Hospitality</h3><p>Let guests explore rooms, restaurants and resorts before they book.</p></div>
+<div><h3>Education</h3><p>Virtual campus visits and admission campaigns that reach parents and students.</p></div>
+<div><h3>Retail</h3><p>Webverse stores, product films and ads that bring shoppers in.</p></div>
+<div><h3>Healthcare</h3><p>Clear, trustworthy websites and facility tours that put patients at ease.</p></div>
+<div><h3>Events</h3><p>Aerial coverage, highlight reels and virtual venues for attendees who could not travel.</p></div>
+<div><h3>Manufacturing</h3><p>Plant tours and product explainers that help buyers decide faster.</p></div>
+<div><h3>Tourism</h3><p>Destination films and 360° experiences that make people want to visit.</p></div></div></section>
+
+<section class="sec faq" id="faq" data-scene="Questions">
+<h2 class="rv">Questions, <span class="red">answered.</span></h2>
+<div class="acc" id="fq" style="margin-top:7vh"></div></section>
+
+<section id="go" data-scene="Landing"><h2 class="rv">Let’s build something people can <span class="red">walk into.</span></h2>
+<p class="lead rv" style="margin-inline:auto">Tell us what you want to launch. We’ll reply with ideas and a clear quote.</p>
+<div class="row"><a class="btn" href="mailto:">Email us</a><a class="btn g" href="#top">Back to takeoff</a></div></section>
+<footer><span>© 2026 DIGINNOV Technologies</span><span>Marketing · Branding · Web · Immersive media</span></footer>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)},cl=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var S=[["Digital marketing","Get found by people ready to buy","SEO, Google and Meta ads, social media and email, with regular reports that show what each campaign brought in.",["SEO","Paid ads","Social media","Analytics"]],
+["Branding","An identity that looks the same everywhere","Logo, colour, typography and voice, plus a brand guide your whole team can follow.",["Logo","Brand guide","Packaging","Stationery"]],
+["Website development","Fast sites that turn visitors into enquiries","Custom, mobile-first design and development that loads quickly and is ready to rank on search.",["Business sites","E-commerce","Web apps","Maintenance"]],
+["360° virtual tours","Let people look around before they visit","We shoot on location and stitch tours you can embed on your site or share by link, with info points on key spots.",["Real estate","Hotels","Showrooms","Campuses"]],
+["Webverse","Your brand as a world on the web","Interactive 3D spaces that open in any browser: virtual stores, exhibitions and launches, with no app to install.",["Virtual stores","Expos","Launch events","Games"]],
+["Drone shoots","The view only the sky gives","Cinematic aerial video and stills for property, events, construction progress and brand films.",["Property","Events","Progress reports","Brand films"]],
+["3D walkthroughs","See it finished before it is built","Photorealistic renders and animated walkthroughs of buildings and interiors, made from your plans and drawings.",["Architecture","Interiors","Layouts","Fly-throughs"]],
+["Video promotion","Films that earn the watch","Concept, script, shoot and edit for ads, brand films and reels, sized for every platform you use.",["Ad films","Reels","Corporate films","Product videos"]]];
+var Q=[["How long does a project take?","It depends on the service. After the first call we share a clear timeline with milestones."],["Can I combine services?","Yes. Many clients pair a tour or walkthrough with a website and a marketing campaign so everything works together."],["Do I need to be present for shoots?","For drone shoots and 360° tours we visit your location. Most other work can be done remotely."],["Who owns the final files?","The final deliverables are yours to use, as set out in the project scope we agree on."],["How do I get started?","Send us a message about what you want to build. We reply with ideas and a quote."]];
+function acc(el,d,faq){el.innerHTML=d.map(function(x,i){return '<div'+(i==0&&!faq?' class="open"':'')+'><button class="hd" aria-expanded="'+(i==0&&!faq)+'"><h3>'+x[0]+'</h3>'+(faq?'':'<small>'+x[1]+'</small>')+'<span class="pl"></span></button><div class="bd"><div>'+(faq?'<p>'+x[1]+'</p>':'<div class="in"><p>'+x[2]+'</p><div class="chips">'+x[3].map(function(c){return '<b>'+c+'</b>'}).join('')+'</div></div>')+'</div></div></div>'}).join('');
+el.addEventListener('click',function(e){var b=e.target.closest('.hd');if(!b)return;var r=b.parentNode,o=r.classList.contains('open');el.querySelectorAll('.open').forEach(function(n){n.classList.remove('open');n.firstChild.setAttribute('aria-expanded','false')});if(!o){r.classList.add('open');b.setAttribute('aria-expanded','true')}})}
+acc($('#sv'),S);acc($('#fq'),Q,1);
+/* manifesto words */
+var m=$('#man'),key={"inside":1,"flying":1,"walking":1,"exploring":1};
+m.innerHTML=m.textContent.split(' ').map(function(w){return '<span'+(key[w.replace(/[^a-z]/gi,'')]?' class="k"':'')+'>'+w+'</span>'}).join(' ');var W=m.children;
+/* panorama */
+var pin=$('#pin'),pano=$('#pano'),h='',tot=0,L=["Lobby","Rooftop","Showroom","Courtyard"],hi=0;
+for(var i=0;i<46;i++){var w=40+(i*37%70),ht=28+(i*53%55);tot+=w+3;h+='<div class="bl" style="width:'+w+'px;height:'+ht+'%">'+(i%11==5?'<i class="hs" data-l="'+L[hi++%4]+'"></i>':'')+'</div>'}
+pin.innerHTML=h+h;var x=0,drag=0,lx=0;
+function pp(){var n=((x%tot)+tot)%tot;pin.style.transform='translateX('+(-n)+'px)';$('#hdg').textContent=String(Math.round(n/tot*360)%360).padStart(3,'0')}
+pano.addEventListener('pointerdown',function(e){drag=1;lx=e.clientX;pano.setPointerCapture(e.pointerId)});
+pano.addEventListener('pointermove',function(e){if(drag){x-=e.clientX-lx;lx=e.clientX;pp()}});
+pano.addEventListener('pointerup',function(){drag=0});
+(function auto(){if(!drag&&!matchMedia('(prefers-reduced-motion:reduce)').matches){x+=.35;pp()}requestAnimationFrame(auto)})();
+/* scroll */
+var hero=$('#hero'),fl=$('#fl'),ring=$('#ring'),sc=document.querySelectorAll('[data-scene]'),ST=$$('.st');
+function frame(){
+var sy=scrollY,dh=document.documentElement.scrollHeight-innerHeight,hp=cl(sy/(hero.offsetHeight-innerHeight),0,1);
+fl.style.setProperty('--f',hp*100+'%');ring.style.transform='translateY('+(-hp*90)+'px) scale('+(1+hp*.25)+')';
+$('#alt').textContent=Math.round(sy/dh*1200);$('#pc').textContent=Math.round(sy/dh*100);
+var mr=m.getBoundingClientRect(),p=cl((innerHeight*.85-mr.top)/(mr.height+innerHeight*.4),0,1),n=W.length;
+for(var i=0;i<n;i++)W[i].classList.toggle('on',i<p*n*1.15);
+var pr=$('#pr').getBoundingClientRect();$('#lni').style.transform='scaleY('+cl((innerHeight*.6-pr.top)/pr.height,0,1)+')';
+ST.forEach(function(s){s.classList.toggle('on',s.getBoundingClientRect().top<innerHeight*.62)});
+var cur='Takeoff';sc.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.5)cur=s.dataset.scene});$('#scn').textContent='Scene: '+cur}
+var t=0;addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(function(){frame();t=0})}},{passive:true});addEventListener('resize',frame);frame();
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('v');io.unobserve(e.target)}})},{threshold:.15});$$('.rv').forEach(function(e){io.observe(e)});
+var s=0;setInterval(function(){s++;$('#tc').textContent=[s/3600|0,(s/60|0)%60,s%60].map(function(v){return String(v).padStart(2,'0')}).join(':')},1000);
+})();
+</script>
+</body>
+</html>
