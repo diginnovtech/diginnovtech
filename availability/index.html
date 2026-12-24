@@ -1,1 +1,440 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dhruv flat finder</title>
+<style>
+:root{--gold:#d9b978;--glass:rgba(9,16,30,.76);--edge:rgba(217,185,120,.3)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#060c18;color:#f4efe4;font:13px "Segoe UI",system-ui,sans-serif}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab}
+polygon{fill:transparent;cursor:pointer;transition:fill-opacity .15s}
+polygon.match{fill:var(--c);fill-opacity:.34}
+polygon.hover,polygon.sel{fill:var(--c);fill-opacity:.7;stroke:#ffe7b3;stroke-width:4}
+.glass{position:fixed;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(14px);border-radius:18px}
+h1{font:500 28px "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;margin:0;color:var(--gold)}
+h2{font:500 16px "Cormorant Garamond",Georgia,serif;margin:13px 0 7px;color:var(--gold)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--edge);border-radius:30px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:#0a1120;font-weight:600}
+button:focus-visible{outline:2px solid #fff}
+#brand{top:16px;left:16px;width:300px;padding:12px 20px}
+#panel{top:96px;left:16px;width:300px;max-height:calc(100dvh - 112px);overflow-y:auto;padding:4px 20px 18px}
+#panel[hidden],#card[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+#floors{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+#floors button{flex:0 0 38px;padding:7px 0}
+#top{position:fixed;top:16px;right:16px;display:flex;gap:8px}
+#top button,#modes button{background:var(--glass)}
+#top button[aria-pressed=true],#modes button[aria-pressed=true]{background:var(--gold)}
+#card{right:16px;top:74px;width:250px;padding:16px 20px;border-left:4px solid var(--c)}
+#card b{display:block;font:500 24px "Cormorant Garamond",Georgia,serif}
+#note{color:var(--gold);opacity:.8;font-size:11px;margin:12px 0 0}
+#spinbar{bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:40px;white-space:nowrap}
+#spin{min-width:96px}
+#modes{position:fixed;right:16px;bottom:24px;display:flex;gap:6px}
+#msg{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--glass);border:1px solid var(--edge);padding:8px 16px;border-radius:30px}
+#msg:empty{display:none}
+@media(max-width:800px){#brand{display:none}#panel{top:64px;max-height:36dvh}#card{top:auto;bottom:140px}#modes{bottom:84px}}
+#stage.align polygon{stroke:#00f0ff;stroke-width:2;fill:transparent}
+#detail{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:270px minmax(0,1fr) 290px;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:16px;background:radial-gradient(circle at 50% 45%,#2a2d38,#08090f 75%);opacity:0;visibility:hidden;transition:.35s}
+#detail.open{opacity:1;visibility:visible}
+#detail .box{background:var(--glass);border:1px solid var(--edge);border-radius:18px;padding:14px 18px}
+#dhead{grid-column:1;grid-row:1}
+#dview{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:10px;align-items:center;min-height:0}
+#dimg{flex:1;min-height:0;width:100%;object-fit:contain}
+#dspec{grid-column:3;grid-row:1/4;overflow-y:auto}
+#dspec div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--edge)}
+#dspec b{color:var(--gold);white-space:nowrap}
+#dnav{grid-column:2;grid-row:3;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#dnav select{font:inherit;color:#fff;background:#0b1426;border:1px solid var(--edge);border-radius:30px;padding:7px 12px}
+@media(max-width:800px){#detail{display:flex;flex-direction:column;overflow-y:auto}#dimg{flex:none;height:auto}#dview,#dspec{flex:none}#dspec{overflow:visible}}
+#photo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#stage{-webkit-tap-highlight-color:transparent}
+polygon{transition:none!important}
+button,select{touch-action:manipulation}
+#rotate{display:none;position:fixed;inset:0;z-index:40;background:#070b16;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+@media(orientation:portrait) and (max-width:700px){#rotate{display:flex}}
+@media(max-width:950px),(max-height:500px){
+.glass,#detail .box{backdrop-filter:none;background:rgba(9,16,30,.9)}
+body{font-size:12px}
+button,#dnav select{padding:6px 11px}
+#brand{display:none}
+#panel{top:8px;left:max(8px,env(safe-area-inset-left));width:240px;max-height:calc(100dvh - 16px);z-index:5;padding:2px 12px 12px}
+#panel h2{margin:8px 0 5px;font-size:14px}
+#top{top:8px;right:8px;z-index:6}
+#card{display:none}
+#spinbar{bottom:8px;padding:4px;gap:4px}
+#modes{right:8px;bottom:60px;flex-direction:column}
+#msg{top:8px}
+#detail{display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:8px;overflow:hidden}
+#dhead{grid-column:1;grid-row:1;display:flex;gap:10px;align-items:center;padding:6px 10px}
+#dhead h2{margin:0;white-space:nowrap}
+#dview{grid-column:1;grid-row:2;min-height:0}
+#dimg{flex:1;min-height:0;height:100%}
+#dspec{grid-column:2;grid-row:1/4;overflow-y:auto;padding:4px 12px}
+#dnav{grid-column:1;grid-row:3}
+}
+@media(orientation:portrait) and (max-width:700px){
+#detail{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 45% auto minmax(0,1fr)}
+#dnav{grid-row:3}#dspec{grid-column:1;grid-row:4}
+}
+#pano{flex:1;min-height:0;width:100%;border-radius:14px;touch-action:none;cursor:grab}
+#pano[hidden],#dimg[hidden]{display:none}
+#pnote{color:var(--gold)}
+@media(orientation:portrait) and (max-width:700px){#pano{flex:none;height:32dvh}}
+#compare{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;container-type:size}
+#compare[hidden]{display:none}
+#cbox{--at:50%;position:relative;width:min(100cqw,177.7cqh);aspect-ratio:16/9;border-radius:14px;overflow:hidden}
+#cbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#before{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#cline{position:absolute;top:0;bottom:0;left:var(--at);width:3px;margin-left:-1px;background:var(--gold)}
+#cbox span{position:absolute;top:10px;left:10px;background:var(--glass);padding:4px 12px;border-radius:20px}
+#cbox span+span{left:auto;right:10px}
+#crange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+@media(orientation:portrait) and (max-width:700px){#compare{flex:none;height:32dvh}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap">
+<canvas id="photo" width="1600" height="900"></canvas>
+<svg id="stage" viewBox="0 0 1917 1078" preserveAspectRatio="xMidYMid slice"><g id="map" transform="scale(0.49921875)"><polygon data-flat="2" data-floor="0" points="1494,1623 1649,1669 1777,1649 1777,1676 1649,1711 1494,1659"/><polygon data-flat="2" data-floor="1" points="1494,1584 1649,1630 1777,1615 1777,1649 1649,1669 1494,1623"/><polygon data-flat="2" data-floor="2" points="1494,1549 1649,1588 1777,1579 1777,1615 1649,1630 1494,1584"/><polygon data-flat="2" data-floor="3" points="1494,1512 1649,1546 1777,1541 1777,1579 1649,1588 1494,1549"/><polygon data-flat="2" data-floor="4" points="1494,1474 1649,1507 1777,1509 1777,1541 1649,1546 1494,1512"/><polygon data-flat="2" data-floor="5" points="1494,1437 1649,1466 1777,1466 1777,1509 1649,1507 1494,1474"/><polygon data-flat="2" data-floor="6" points="1494,1400 1649,1424 1777,1424 1777,1466 1649,1466 1494,1437"/><polygon data-flat="2" data-floor="7" points="1494,1363 1649,1384 1777,1384 1777,1424 1649,1424 1494,1400"/><polygon data-flat="2" data-floor="8" points="1494,1325 1649,1342 1777,1339 1777,1384 1649,1384 1494,1363"/><polygon data-flat="2" data-floor="9" points="1494,1289 1649,1303 1777,1309 1777,1339 1649,1342 1494,1325"/><polygon data-flat="2" data-floor="10" points="1494,1252 1649,1262 1777,1262 1777,1309 1649,1303 1494,1289"/><polygon data-flat="2" data-floor="11" points="1494,1216 1649,1221 1777,1221 1777,1262 1649,1262 1494,1252"/><polygon data-flat="2" data-floor="12" points="1494,1177 1649,1181 1777,1189 1777,1221 1649,1221 1494,1216"/><polygon data-flat="2" data-floor="13" points="1494,1140 1649,1140 1777,1143 1777,1189 1649,1181 1494,1177"/><polygon data-flat="2" data-floor="14" points="1494,1104 1649,1100 1777,1104 1777,1143 1649,1140 1494,1140"/><polygon data-flat="2" data-floor="15" points="1494,1068 1649,1061 1777,1064 1777,1104 1649,1100 1494,1104"/><polygon data-flat="2" data-floor="16" points="1494,1032 1649,1020 1777,1032 1777,1064 1649,1061 1494,1068"/><polygon data-flat="2" data-floor="17" points="1494,994 1649,980 1777,987 1777,1032 1649,1020 1494,1032"/><polygon data-flat="2" data-floor="18" points="1494,957 1649,940 1777,954 1777,987 1649,980 1494,994"/><polygon data-flat="2" data-floor="19" points="1494,920 1649,900 1777,912 1777,954 1649,940 1494,957"/><polygon data-flat="2" data-floor="20" points="1494,884 1649,860 1777,867 1777,912 1649,900 1494,920"/><polygon data-flat="2" data-floor="21" points="1494,848 1649,818 1777,836 1777,867 1649,860 1494,884"/><polygon data-flat="2" data-floor="22" points="1494,810 1649,780 1777,800 1777,836 1649,818 1494,848"/><polygon data-flat="2" data-floor="23" points="1494,774 1649,740 1777,763 1777,800 1649,780 1494,810"/><polygon data-flat="2" data-floor="24" points="1494,737 1649,700 1777,724 1777,763 1649,740 1494,774"/><polygon data-flat="2" data-floor="25" points="1494,702 1649,660 1777,689 1777,724 1649,700 1494,737"/><polygon data-flat="2" data-floor="26" points="1494,665 1649,621 1777,651 1777,689 1649,660 1494,702"/><polygon data-flat="2" data-floor="27" points="1494,630 1649,581 1777,616 1777,651 1649,621 1494,665"/><polygon data-flat="2" data-floor="28" points="1494,593 1649,542 1777,577 1777,616 1649,581 1494,630"/><polygon data-flat="2" data-floor="29" points="1494,558 1649,503 1777,534 1777,577 1649,542 1494,593"/><polygon data-flat="2" data-floor="30" points="1494,521 1649,463 1777,500 1777,534 1649,503 1494,558"/><polygon data-flat="2" data-floor="31" points="1494,484 1649,423 1777,460 1777,500 1649,463 1494,521"/><polygon data-flat="2" data-floor="32" points="1494,448 1649,383 1777,417 1777,460 1649,423 1494,484"/><polygon data-flat="2" data-floor="33" points="1494,412 1649,344 1777,374 1777,417 1649,383 1494,448"/><polygon data-flat="2" data-floor="34" points="1494,376 1649,306 1777,337 1777,374 1649,344 1494,412"/><polygon data-flat="2" data-floor="35" points="1494,338 1649,258 1777,289 1777,337 1649,306 1494,376"/><polygon data-flat="1" data-floor="0" points="1777,1649 1971,1708 2151,1650 2151,1686 1971,1752 1777,1685"/><polygon data-flat="1" data-floor="1" points="1777,1612 1971,1663 2151,1610 2151,1650 1971,1708 1777,1649"/><polygon data-flat="1" data-floor="2" points="1777,1568 1971,1619 2151,1567 2151,1610 1971,1663 1777,1612"/><polygon data-flat="1" data-floor="3" points="1777,1530 1971,1576 2151,1530 2151,1567 1971,1619 1777,1568"/><polygon data-flat="1" data-floor="4" points="1777,1492 1971,1530 2151,1492 2151,1530 1971,1576 1777,1530"/><polygon data-flat="1" data-floor="5" points="1777,1450 1971,1488 2151,1454 2151,1492 1971,1530 1777,1492"/><polygon data-flat="1" data-floor="6" points="1777,1412 1971,1444 2151,1417 2151,1454 1971,1488 1777,1450"/><polygon data-flat="1" data-floor="7" points="1777,1373 1971,1400 2151,1375 2151,1417 1971,1444 1777,1412"/><polygon data-flat="1" data-floor="8" points="1777,1334 1971,1357 2151,1338 2151,1375 1971,1400 1777,1373"/><polygon data-flat="1" data-floor="9" points="1777,1296 1971,1314 2151,1299 2151,1338 1971,1357 1777,1334"/><polygon data-flat="1" data-floor="10" points="1777,1259 1971,1270 2151,1262 2151,1299 1971,1314 1777,1296"/><polygon data-flat="1" data-floor="11" points="1777,1219 1971,1227 2151,1221 2151,1262 1971,1270 1777,1259"/><polygon data-flat="1" data-floor="12" points="1777,1180 1971,1184 2151,1180 2151,1221 1971,1227 1777,1219"/><polygon data-flat="1" data-floor="13" points="1777,1140 1971,1140 2151,1140 2151,1180 1971,1184 1777,1180"/><polygon data-flat="1" data-floor="14" points="1777,1100 1971,1097 2151,1100 2151,1140 1971,1140 1777,1140"/><polygon data-flat="1" data-floor="15" points="1777,1061 1971,1055 2151,1064 2151,1100 1971,1097 1777,1100"/><polygon data-flat="1" data-floor="16" points="1777,1024 1971,1012 2151,1027 2151,1064 1971,1055 1777,1061"/><polygon data-flat="1" data-floor="17" points="1777,987 1971,967 2151,987 2151,1027 1971,1012 1777,1024"/><polygon data-flat="1" data-floor="18" points="1777,948 1971,925 2151,945 2151,987 1971,967 1777,987"/><polygon data-flat="1" data-floor="19" points="1777,910 1971,881 2151,910 2151,945 1971,925 1777,948"/><polygon data-flat="1" data-floor="20" points="1777,871 1971,839 2151,872 2151,910 1971,881 1777,910"/><polygon data-flat="1" data-floor="21" points="1777,834 1971,796 2151,834 2151,872 1971,839 1777,871"/><polygon data-flat="1" data-floor="22" points="1777,796 1971,755 2151,795 2151,834 1971,796 1777,834"/><polygon data-flat="1" data-floor="23" points="1777,757 1971,712 2151,755 2151,795 1971,755 1777,796"/><polygon data-flat="1" data-floor="24" points="1777,721 1971,669 2151,716 2151,755 1971,712 1777,757"/><polygon data-flat="1" data-floor="25" points="1777,681 1971,627 2151,679 2151,716 1971,669 1777,721"/><polygon data-flat="1" data-floor="26" points="1777,647 1971,584 2151,638 2151,679 1971,627 1777,681"/><polygon data-flat="1" data-floor="27" points="1777,606 1971,542 2151,600 2151,638 1971,584 1777,647"/><polygon data-flat="1" data-floor="28" points="1777,567 1971,500 2151,562 2151,600 1971,542 1777,606"/><polygon data-flat="1" data-floor="29" points="1777,529 1971,458 2151,524 2151,562 1971,500 1777,567"/><polygon data-flat="1" data-floor="30" points="1777,492 1971,415 2151,487 2151,524 1971,458 1777,529"/><polygon data-flat="1" data-floor="31" points="1777,455 1971,372 2151,447 2151,487 1971,415 1777,492"/><polygon data-flat="1" data-floor="32" points="1777,417 1971,331 2151,412 2151,447 1971,372 1777,455"/><polygon data-flat="1" data-floor="33" points="1777,378 1971,289 2151,372 2151,412 1971,331 1777,417"/><polygon data-flat="1" data-floor="34" points="1777,340 1971,248 2151,340 2151,372 1971,289 1777,378"/><polygon data-flat="1" data-floor="35" points="1777,292 1971,192 2151,300 2151,340 1971,248 1777,340"/><polygon data-flat="5" data-floor="0" points="2169,1623 2189,1627 2295,1593 2295,1627 2189,1663 2169,1655"/><polygon data-flat="5" data-floor="1" points="2169,1584 2189,1588 2295,1559 2295,1593 2189,1627 2169,1623"/><polygon data-flat="5" data-floor="2" points="2169,1546 2189,1550 2295,1523 2295,1559 2189,1588 2169,1584"/><polygon data-flat="5" data-floor="3" points="2169,1510 2189,1510 2295,1488 2295,1523 2189,1550 2169,1546"/><polygon data-flat="5" data-floor="4" points="2169,1474 2189,1474 2295,1455 2295,1488 2189,1510 2169,1510"/><polygon data-flat="5" data-floor="5" points="2169,1437 2189,1437 2295,1418 2295,1455 2189,1474 2169,1474"/><polygon data-flat="5" data-floor="6" points="2169,1400 2189,1400 2295,1384 2295,1418 2189,1437 2169,1437"/><polygon data-flat="5" data-floor="7" points="2169,1363 2189,1363 2295,1349 2295,1384 2189,1400 2169,1400"/><polygon data-flat="5" data-floor="8" points="2169,1326 2189,1326 2295,1314 2295,1349 2189,1363 2169,1363"/><polygon data-flat="5" data-floor="9" points="2169,1292 2189,1289 2295,1280 2295,1314 2189,1326 2169,1326"/><polygon data-flat="5" data-floor="10" points="2169,1252 2189,1252 2295,1244 2295,1280 2189,1289 2169,1292"/><polygon data-flat="5" data-floor="11" points="2169,1216 2189,1216 2295,1211 2295,1244 2189,1252 2169,1252"/><polygon data-flat="5" data-floor="12" points="2169,1180 2189,1180 2295,1175 2295,1211 2189,1216 2169,1216"/><polygon data-flat="5" data-floor="13" points="2169,1143 2189,1143 2295,1140 2295,1175 2189,1180 2169,1180"/><polygon data-flat="5" data-floor="14" points="2169,1104 2189,1104 2295,1107 2295,1140 2189,1143 2169,1143"/><polygon data-flat="5" data-floor="15" points="2169,1070 2189,1070 2295,1072 2295,1107 2189,1104 2169,1104"/><polygon data-flat="5" data-floor="16" points="2169,1032 2189,1035 2295,1038 2295,1072 2189,1070 2169,1070"/><polygon data-flat="5" data-floor="17" points="2169,997 2189,997 2295,1002 2295,1038 2189,1035 2169,1032"/><polygon data-flat="5" data-floor="18" points="2169,959 2189,957 2295,967 2295,1002 2189,997 2169,997"/><polygon data-flat="5" data-floor="19" points="2169,925 2189,925 2295,934 2295,967 2189,957 2169,959"/><polygon data-flat="5" data-floor="20" points="2169,884 2189,884 2295,900 2295,934 2189,925 2169,925"/><polygon data-flat="5" data-floor="21" points="2169,848 2189,848 2295,866 2295,900 2189,884 2169,884"/><polygon data-flat="5" data-floor="22" points="2169,810 2189,810 2295,831 2295,866 2189,848 2169,848"/><polygon data-flat="5" data-floor="23" points="2169,775 2189,774 2295,796 2295,831 2189,810 2169,810"/><polygon data-flat="5" data-floor="24" points="2169,740 2189,737 2295,764 2295,796 2189,774 2169,775"/><polygon data-flat="5" data-floor="25" points="2169,702 2189,702 2295,729 2295,764 2189,737 2169,740"/><polygon data-flat="5" data-floor="26" points="2169,665 2189,665 2295,695 2295,729 2189,702 2169,702"/><polygon data-flat="5" data-floor="27" points="2169,627 2189,627 2295,662 2295,695 2189,665 2169,665"/><polygon data-flat="5" data-floor="28" points="2169,593 2189,593 2295,630 2295,662 2189,627 2169,627"/><polygon data-flat="5" data-floor="29" points="2169,558 2189,558 2295,593 2295,630 2189,593 2169,593"/><polygon data-flat="5" data-floor="30" points="2169,524 2189,521 2295,561 2295,593 2189,558 2169,558"/><polygon data-flat="5" data-floor="31" points="2169,488 2189,484 2295,527 2295,561 2189,521 2169,524"/><polygon data-flat="5" data-floor="32" points="2169,451 2189,448 2295,492 2295,527 2189,484 2169,488"/><polygon data-flat="5" data-floor="33" points="2169,415 2189,412 2295,458 2295,492 2189,448 2169,451"/><polygon data-flat="5" data-floor="34" points="2169,378 2189,378 2295,426 2295,458 2189,412 2169,415"/><polygon data-flat="5" data-floor="35" points="2169,336 2189,335 2295,380 2295,426 2189,378 2169,378"/></g></svg>
+<header class="glass" id="brand"><h1>DHRUV</h1>Ghatkesar, Hyderabad</header>
+<aside class="glass" id="panel">
+<div id="filters"></div>
+<h2 id="count"></h2><button id="clear">Clear filters</button>
+<p id="note">Sample unit data, to be replaced with the real list.</p>
+</aside>
+<div id="top"><button id="toggle" aria-pressed="true">Filters</button><button id="full">Full screen</button></div>
+<div class="glass" id="card" hidden></div>
+<div id="msg" aria-live="polite"></div>
+<div class="glass" id="spinbar"><button id="prev" aria-label="Rotate left">&#10094;</button><button id="spin">360&deg;</button><button id="next" aria-label="Rotate right">&#10095;</button></div>
+<div id="modes"><button data-mode="floor" aria-pressed="false">Floor</button><button data-mode="apartment" aria-pressed="true">Apartment</button><button id="night" aria-pressed="false">Night view</button><button id="home">Front view</button></div>
+<section id="detail" aria-label="Flat details">
+<div class="box" id="dhead"><button id="back">&#10094; Back to tower</button><h2 id="dtitle"></h2><div id="dinfo"></div></div>
+<div id="dview"><div><button data-view="plan" aria-pressed="true">2D Plan</button> <button data-view="iso" aria-pressed="false">Isometric</button> <button data-view="interior" aria-pressed="false">Interior 360&deg;</button> <button data-view="exterior" aria-pressed="false">Exterior 360&deg;</button> <button data-view="compare" aria-pressed="false">Before / After</button></div><img id="dimg" alt=""><canvas id="pano" aria-label="360 view, drag to look around" hidden></canvas><div id="compare" hidden><div id="cbox"><img id="after" alt="After: furnished"><img id="before" alt="Before: unfurnished"><i id="cline"></i><span>Before</span><span>After</span><input id="crange" type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after"></div></div>
+<small id="pnote"></small></div>
+<div class="box" id="dspec"><h2>Specifications</h2><div id="drows" style="display:block;border:0;padding:0"></div></div>
+<div id="dnav"><button id="dprev" aria-label="Previous flat">&#10094;</button><select id="dfloor" aria-label="Floor"></select><select id="dflat" aria-label="Flat"></select><button id="dnext" aria-label="Next flat">&#10095;</button></div>
+</section>
+<div id="rotate"><h1>VYLORA</h1><p id="rtext">Best viewed in landscape</p><button id="golandscape">Rotate to landscape</button><button id="stay">Continue in portrait</button></div>
+<script>
+// ===== UNIT DATA (SAMPLE VALUES: EDIT WITH YOUR REAL DATA) =====
+const FLATS={ // flat : facing, type, size in sq.ft (flat 1 is from your screenshot; confirm the others)
+  1:{facing:'West',type:'4BHK',size:4150},
+  2:{facing:'East',type:'4BHK',size:3545},
+  5:{facing:'North',type:'4BHK',size:3090}};
+const SOLD=['1-12','2-5','2-20','5-30'];   // "flat-floor"
+const RESERVED=['1-8','2-15','5-10'];
+const NOTES={};                            // e.g. {'1-12':'Corner flat'}
+// ===============================================================
+const TOTAL=120;
+// Paste the values shown by align mode (press A) here to make them permanent
+let ALIGN={k:1,x:0,y:0,s:1};
+try{ALIGN={...ALIGN,...JSON.parse(localStorage.getItem('vylora-align-day1'))}}catch(e){}
+let KEY=ALIGN.k, aligning=false; // KEY = frame number that matches the SVG shapes
+const COLOR={Available:'#17a34a',Sold:'#dc2626',Reserved:'#e0a100'};
+const $=id=>document.getElementById(id);
+const floorName=f=>f?f:'G';
+const units=[...document.querySelectorAll('polygon')].map(el=>{
+  const flat=+el.dataset.flat, floor=+el.dataset.floor, id=flat+'-'+floor;
+  const status=SOLD.includes(id)?'Sold':RESERVED.includes(id)?'Reserved':'Available';
+  el.style.setProperty('--c',COLOR[status]);
+  return {el,id,flat,floor,status,...FLATS[flat]};
+});
+const groups=[['facing','Orientation'],['type','Type'],['size','Size (sq.ft)'],['status','Status'],['floor','Floor']];
+const picked={facing:new Set,type:new Set,size:new Set,status:new Set,floor:new Set};
+let mode='apartment';
+let sel=null, frame=KEY, frames=[], timer=null;
 
+for(const [key,label] of groups){
+  const h=document.createElement('h2'), box=document.createElement('div');
+  h.textContent=label; box.className='chips'; if(key==='floor')box.id='floors';
+  for(const v of [...new Set(units.map(u=>u[key]))].sort((a,b)=>a>b?1:-1)){
+    const b=document.createElement('button');
+    b.textContent=key==='floor'?floorName(v):v; b.setAttribute('aria-pressed',false);
+    b.onclick=()=>{const on=!picked[key].delete(v);if(on)picked[key].add(v);b.setAttribute('aria-pressed',on);goHome();render()};
+    box.append(b);
+  }
+  $('filters').append(h,box);
+}
+const matches=u=>groups.every(([k])=>!picked[k].size||picked[k].has(u[k]));
+const filtering=()=>groups.some(([k])=>picked[k].size);
+const chosen=u=>sel&&(mode==='floor'?u.floor===sel.floor:u===sel);
+function render(){
+  if(sel&&!matches(sel))sel=null;
+  units.forEach(u=>{u.el.classList.toggle('match',filtering()&&matches(u));u.el.classList.toggle('sel',!!chosen(u));u.el.style.pointerEvents=matches(u)?'auto':'none'});
+  $('count').textContent=units.filter(matches).length+' flats match';
+  const card=$('card'); card.hidden=!sel; if(!sel)return;
+  card.style.setProperty('--c',COLOR[sel.status]);
+  const title=document.createElement('b'), info=document.createElement('div');
+  title.textContent='Floor '+floorName(sel.floor)+(mode==='floor'?'':', Flat '+sel.flat);
+  if(mode==='floor'){
+    const on=units.filter(u=>u.floor===sel.floor);
+    info.textContent=Object.keys(COLOR).map(k=>on.filter(u=>u.status===k).length+' '+k.toLowerCase()).join(', ');
+  }else info.textContent=`${sel.type}, ${sel.size} sq.ft, ${sel.facing} facing. ${sel.status}. ${NOTES[sel.id]||''}`;
+  card.replaceChildren(title,info);
+}
+function show(n){
+  frame=(n-1+TOTAL)%TOTAL+1;
+  if(frames.length)draw(frames[frame-1]);
+  applyView();
+}
+function stop(){
+  cancelAnimationFrame(timer);timer=null;$('spin').textContent='360\u00b0';show(frame);hint();
+}
+function hint(){if(frames.length&&!tracing)$('msg').textContent=frame===KEY||VIEWS[frame]||timer?'':`Frame ${frame}: press T to add shapes here`}
+// plays a fixed number of frames, then stops
+function play(dir,steps){
+  stop(); if(!frames.length)return;
+  let last=performance.now(), done=0;
+  const tick=now=>{
+    if(now-last>=33){last=now;show(frame+dir);if(++done>=steps){stop();return}}
+    timer=requestAnimationFrame(tick);
+  };
+  timer=requestAnimationFrame(tick); show(frame); hint();
+}
+function goHome(){show(KEY);stop()}
+$('home').onclick=goHome;
+$('prev').onclick=()=>play(-1,30);
+$('next').onclick=()=>play(1,30);
+// one full turn, ending on the front view so selection works
+$('spin').onclick=()=>{
+  if(timer)return goHome();
+  play(1,TOTAL+(KEY-frame+TOTAL)%TOTAL); if(timer)$('spin').textContent='Stop';
+};
+$('clear').onclick=()=>{
+  Object.values(picked).forEach(s=>s.clear());
+  document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',false));
+  sel=null;render();
+};
+$('toggle').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('toggle').setAttribute('aria-pressed',!p.hidden)};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  render();
+});
+let x=null,start=0,moved=false;
+$('stage').onpointerdown=e=>{if(tracing)return;stop();x=start=e.clientX;moved=false};
+addEventListener('pointermove',e=>{
+  if(x===null)return;
+  if(Math.abs(e.clientX-start)>6)moved=true;
+  const n=Math.trunc((e.clientX-x)/10);
+  if(n){x+=n*10;show(frame-n)}
+});
+addEventListener('pointerup',()=>{x=null;hint()});
+addEventListener('pointercancel',()=>x=null);
+$('stage').onclick=e=>{const u=units.find(u=>u.el===e.target);if(u&&!moved&&!tracing){sel=u;render();openFlat(mode==='floor'?1:u.flat,u.floor)}};
+const hover=(u,on)=>units.filter(v=>mode==='floor'?v.floor===u.floor:v===u).forEach(v=>v.el.classList.toggle('hover',on));
+units.forEach(u=>{u.el.onpointerenter=()=>hover(u,true);u.el.onpointerleave=()=>hover(u,false)});
+render();
+
+// align mode: A = on/off, , . = change frame, arrows = move, + - = size, Enter = save
+function place(){
+  const {x,y,s}=ALIGN;
+  $('map').setAttribute('transform',`translate(${x} ${y}) translate(958.5 539) scale(${s}) translate(-958.5 -539) scale(0.49921875)`);
+}
+function info(){$('msg').textContent=`Align: frame ${frame}, x ${ALIGN.x}, y ${ALIGN.y}, size ${ALIGN.s}. Enter saves`}
+addEventListener('keydown',e=>{
+  if(e.key==='a'||e.key==='A'){aligning=!aligning;$('stage').classList.toggle('align',aligning);stop();if(aligning)info();else goHome();return}
+  if(!aligning)return;
+  const d=e.shiftKey?10:1;
+  const moves={ArrowLeft:['x',-d],ArrowRight:['x',d],ArrowUp:['y',-d],ArrowDown:['y',d],'+':['s',.002*d],'=':['s',.002*d],'-':['s',-.002*d],_:['s',-.002*d]};
+  if(moves[e.key]){const [k,v]=moves[e.key];ALIGN[k]=+(ALIGN[k]+v).toFixed(3);place()}
+  else if(e.key===','||e.key==='<')show(frame-1);
+  else if(e.key==='.'||e.key==='>')show(frame+1);
+  else if(e.key==='Enter'){
+    ALIGN.k=KEY=frame;
+    try{localStorage.setItem('vylora-align-day1',JSON.stringify(ALIGN))}catch(err){}
+    aligning=false;$('stage').classList.remove('align');goHome();
+    $('msg').textContent=`Saved: {k:${ALIGN.k},x:${ALIGN.x},y:${ALIGN.y},s:${ALIGN.s}}`;return;
+  }else return;
+  e.preventDefault();info();
+});
+place();
+
+// ===== SHAPES FOR OTHER ANGLES =====
+// Paste the text copied with key E between the braces to make it permanent
+let VIEWS={};
+try{VIEWS={...VIEWS,...JSON.parse(localStorage.getItem('tower-views'))}}catch(e){}
+let tracing=false, flat=1, pts=[];
+const original=new Map(units.map(u=>[u.el,u.el.getAttribute('points')]));
+const mix=(a,b,t)=>[0,1].map(i=>(a[i]+(b[i]-a[i])*t).toFixed(1)).join(',');
+function applyView(){
+  const view=frame===KEY?null:VIEWS[frame];
+  $('map').style.display=!timer&&(aligning||frame===KEY||view)?'':'none';
+  units.forEach(u=>{
+    const c=view&&view[u.flat]; // corners: bottom-left, bottom-right, top-right, top-left
+    u.el.style.display=view&&!c?'none':'';
+    if(!c){u.el.setAttribute('points',original.get(u.el));return}
+    const [bl,br,tr,tl]=c, a=u.floor/36, b=(u.floor+1)/36;
+    u.el.setAttribute('points',[mix(bl,tl,a),mix(br,tr,a),mix(br,tr,b),mix(bl,tl,b)].join(' '));
+  });
+}
+const guide=()=>$('msg').textContent=`Frame ${frame}, flat ${flat}: click ${['bottom-left','bottom-right','top-right','top-left'][pts.length]} corner. Keys 1 2 5 = flat, T = finish, E = copy`;
+function save(){try{localStorage.setItem('tower-views',JSON.stringify(VIEWS))}catch(e){}}
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='t'){
+    if(!tracing&&frame===KEY){$('msg').textContent='This view already has shapes. Rotate first, then press T';return}
+    stop();tracing=!tracing;pts=[];if(tracing)guide();else hint();
+  }else if(k==='e'){
+    const text=JSON.stringify(VIEWS);
+    prompt('Copy this (Ctrl+C):',text);
+  }else if(tracing&&'125'.includes(k)){flat=+k;pts=[];guide()}
+  else if(tracing&&k==='delete'){delete VIEWS[frame];save();applyView();pts=[];guide()}
+});
+// while tracing, clicks place corners and do not rotate or select
+$('stage').addEventListener('pointerdown',e=>{
+  if(!tracing)return;
+  e.stopImmediatePropagation();
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('stage').getScreenCTM().multiply($('map').transform.baseVal.consolidate().matrix).inverse());
+  pts.push([Math.round(p.x),Math.round(p.y)]);
+  if(pts.length===4){(VIEWS[frame]??={})[flat]=pts;pts=[];save();applyView()}
+  guide();
+},true);
+
+
+// ===== 360 VIEWER (your images: assets/pano/interior_1.jpg, exterior_1.jpg ...) =====
+const gl=$('pano').getContext('webgl');
+let yaw=0,pitch=0,fov=1.3,raf=0,auto=true,look=null,token=0,ready=false;
+if(gl){
+  const prog=gl.createProgram();
+  for(const [type,src] of [[gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0,1);}'],
+    [gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,h,a;
+     void main(){vec3 d=normalize(vec3(v.x*h*a,v.y*h,1.));float c=cos(pitch),s=sin(pitch);
+     d=vec3(d.x,d.y*c+d.z*s,d.z*c-d.y*s);
+     gl_FragColor=texture2D(t,vec2(fract((atan(d.x,d.z)+yaw)/6.2831853+.5),.5-asin(d.y)/3.14159265));}`]]){
+    const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(prog,sh);
+  }
+  gl.linkProgram(prog);gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  for(const [k,v] of [['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE'],['MIN_FILTER','LINEAR']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);
+  var uni=n=>gl.getUniformLocation(prog,n);
+}
+const image=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+async function demo(kind){
+  if(!window.DEMO?.[kind])await new Promise(ok=>{const s=document.createElement('script');s.src=`assets/demo_${kind}.js`;s.onload=s.onerror=ok;document.head.append(s)});
+  return image(window.DEMO?.[kind]);
+}
+function upload(img){
+  // shrink to a size every phone can handle
+  const c=document.createElement('canvas');c.width=Math.min(img.width,gl.getParameter(gl.MAX_TEXTURE_SIZE),4096);c.height=c.width/2;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);
+}
+function frameLoop(){
+  const c=$('pano'),w=c.clientWidth,h=c.clientHeight;
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  if(auto)yaw+=.0015;
+  if(ready){gl.viewport(0,0,w,h);gl.uniform1f(uni('yaw'),yaw);gl.uniform1f(uni('pitch'),pitch);gl.uniform1f(uni('h'),Math.tan(fov/2));gl.uniform1f(uni('a'),w/h);gl.drawArrays(gl.TRIANGLES,0,3)}
+  raf=requestAnimationFrame(frameLoop);
+}
+function stopPano(){cancelAnimationFrame(raf);raf=0;token++}
+async function openPano(kind,flat){
+  stopPano();ready=false;yaw=pitch=0;fov=1.3;auto=true;
+  if(!gl){$('pnote').textContent='360 view is not supported on this device';return}
+  const mine=token;
+  let img=await image(`assets/pano/${kind}_${flat}.jpg`), isDemo=!img;
+  if(isDemo)img=await demo(kind);
+  if(mine!==token||!img)return;
+  try{upload(img)}catch(e){isDemo=true;img=await demo(kind);upload(img);$('pnote').textContent='Your 360 images need a web server. Showing demo.'}
+  if(mine!==token)return;
+  if(isDemo&&!$('pnote').textContent)$('pnote').textContent='Demo 360 view, not the actual flat';
+  ready=true;frameLoop();
+}
+$('pano').onpointerdown=e=>{look=[e.clientX,e.clientY];auto=false;$('pano').setPointerCapture(e.pointerId)};
+$('pano').onpointermove=e=>{if(!look)return;yaw-=(e.clientX-look[0])*.004;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-look[1])*.004));look=[e.clientX,e.clientY]};
+$('pano').onpointerup=$('pano').onpointercancel=()=>look=null;
+$('pano').onwheel=e=>{e.preventDefault();fov=Math.max(.6,Math.min(1.8,fov+e.deltaY*.001))};
+
+$('crange').oninput=e=>$('cbox').style.setProperty('--at',e.target.value+'%');
+// ===== FLAT DETAILS (opens over the tower, no page change) =====
+const PLANS=["assets/plan_1.webp", "assets/plan_2.webp", "assets/plan_3.webp", "assets/plan_4.webp", "assets/plan_5.webp"], ISO=["assets/iso_1.webp", "assets/iso_2.webp", "assets/iso_3.webp", "assets/iso_4.webp", "assets/iso_5.webp"];
+const SPECS=[[["Drawing", "14'0\" x 14'0\""], ["Living / Dining", "14'0\" x 29'0\""], ["Kitchen", "18'0\" x 10'6\""], ["Master bed room", "13'6\" x 15'0\""], ["Bed room 2", "13'6\" x 14'0\""], ["Bedroom 3", "18'0\" x 14'0\""], ["Bedroom 4", "13'0\" x 12'0\""], ["Toilet 1", "9'4\" x 6'0\""], ["Toilet 2", "10'0\" x 6'0\""], ["Toilet 3", "8'0\" x 7'6\""], ["Toilet 4", "5' x 7'8\""], ["Dress 1", "5' x 6'"], ["Dress 2", "5'6\" x 9'6\""], ["Balcony", "6'6\" wide"], ["Utility", "6'6\" wide"]], [["Drawing", "14'0\" x 14'0\""], ["Living / Dining", "14'0\" x 29'0\""], ["Kitchen", "17'6\" x 10'6\""], ["Master bed room", "13'6\" x 15'0\""], ["Bed room 2", "13'6\" x 14'0\""], ["Bedroom 3", "17'6\" x 14'0\""], ["Bedroom 4", "12'6\" x 12'0\""], ["Toilet 1", "9'0\" x 6'0\""], ["Toilet 2", "10'0\" x 6'0\""], ["Toilet 3", "8'0\" x 7'6\""], ["Toilet 4", "5' x 7'8\""], ["Dress 1", "5' x 6'"], ["Dress 2", "5'6\" x 9'6\""], ["Balcony", "6'6\" wide"], ["Utility", "6'6\" wide"]], [["Drawing", "14'0\" x 14'0\""], ["Living / Dining", "14'0\" x 29'0\""], ["Kitchen", "17'6\" x 10'6\""], ["Master bed room", "13'6\" x 15'0\""], ["Bed room 2", "13'6\" x 14'0\""], ["Bedroom 3", "17'6\" x 14'0\""], ["Bedroom 4", "12'6\" x 12'0\""], ["Toilet 1", "9'0\" x 6'0\""], ["Toilet 2", "10'0\" x 6'0\""], ["Toilet 3", "8'0\" x 7'6\""], ["Toilet 4", "5' x 7'8\""], ["Dress 1", "5'0\" x 6'6\""], ["Dress 2", "5'6\" x 9'6\""], ["Balcony", "6'6\" wide"], ["Utility", "6'6\" wide"]], [["Drawing", "14'0\" x 14'0\""], ["Living / Dining", "14'0\" x 29'0\""], ["Kitchen", "18'0\" x 10'6\""], ["Master bed room", "13'6\" x 15'0\""], ["Bed room 2", "13'6\" x 14'0\""], ["Bedroom 3", "18'0\" x 14'0\""], ["Bedroom 4", "13'0\" x 12'0\""], ["Toilet 1", "9'4\" x 6'0\""], ["Toilet 2", "10'0\" x 6'0\""], ["Toilet 3", "8'0\" x 7'6\""], ["Toilet 4", "5' x 7'8\""], ["Dress 1", "5' x 6'"], ["Dress 2", "5'6\" x 9'6\""], ["Balcony", "6'6\" wide"], ["Utility", "6'6\" wide"]], [["Drawing", "13'0\" x 13'6\""], ["Living / Dining", "32'9\" x 13'6\""], ["Kitchen", "10'0\" x 12'6\""], ["Bed room 1", "18'0\" x 13'0\""], ["Bed room 2", "15'0\" x 13'0\""], ["Bed room 3", "13'0\" x 12'6\""], ["Bed room 4", "12'6\" x 12'6\""], ["Toilet 1", "7'0\" x 8'0\""], ["Toilet 2", "5'2\" x 9'0\""], ["Toilet 3", "4'8\" x 9'0\""], ["Toilet 4", "4'8\" x 9'0\""], ["Dress", "7'0\" x 5'0\""], ["Balcony", "6'6\" wide"], ["Utility", "6'6\" wide"]]];
+const FACTS=[["West", 4150], ["East", 3545], ["East", 4150], ["West", 4650], ["North", 3090]]; // [facing, sq.ft] for flats 1 to 5
+let dFlat=1, dFloor=0, dView='plan';
+for(let f=0;f<=35;f++)$('dfloor').add(new Option('Floor '+floorName(f),f));
+for(let f=1;f<=5;f++)$('dflat').add(new Option('Flat '+f,f));
+function paintDetail(){
+  const [facing,size]=FACTS[dFlat-1], u=units.find(u=>u.flat===dFlat&&u.floor===dFloor);
+  $('dtitle').textContent=`Floor ${floorName(dFloor)}, Flat ${dFlat}`;
+  $('dinfo').textContent=`4BHK, ${size} sq.ft, ${facing} facing`+(u?', '+u.status:'');
+  const is360=dView==='interior'||dView==='exterior';
+  $('compare').hidden=dView!=='compare';
+  if(dView==='compare'){
+    stopPano();$('dimg').hidden=$('pano').hidden=true;
+    let demos=0;
+    for(const k of ['before','after']){
+      const img=$(k);
+      img.onerror=()=>{img.onerror=null;img.src=`assets/demo_${k}.webp`;$('pnote').textContent='Demo images, not the actual flat'};
+      img.src=`assets/${k}/flat_${dFlat}.jpg`;
+    }
+  }else $('dimg').hidden=is360;$('pano').hidden=!is360;$('pnote').textContent='';
+  if(is360)openPano(dView,dFlat);else if(dView!=='compare'){stopPano();$('dimg').src=(dView==='plan'?PLANS:ISO)[dFlat-1]}
+  $('dimg').alt=`${dView==='plan'?'2D plan':'Isometric view'} of flat ${dFlat}`;
+  $('drows').replaceChildren(...SPECS[dFlat-1].map(([k,v])=>{
+    const row=document.createElement('div'), a=document.createElement('span'), b=document.createElement('b');
+    a.textContent=k;b.textContent=v;row.append(a,b);return row;
+  }));
+  $('dfloor').value=dFloor;$('dflat').value=dFlat;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===dView));
+}
+function openFlat(flat,floor){stop();dFlat=flat;dFloor=floor;dView='plan';paintDetail();$('detail').classList.add('open')}
+function closeFlat(){stopPano();$('detail').classList.remove('open');sel=null;render()}
+$('back').onclick=closeFlat;
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{dView=b.dataset.view;paintDetail()});
+$('dfloor').onchange=e=>{dFloor=+e.target.value;paintDetail()};
+$('dflat').onchange=e=>{dFlat=+e.target.value;paintDetail()};
+$('dprev').onclick=()=>{dFlat=(dFlat+3)%5+1;paintDetail()};
+$('dnext').onclick=()=>{dFlat=dFlat%5+1;paintDetail()};
+addEventListener('keydown',e=>{
+  if(!$('detail').classList.contains('open'))return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape')closeFlat();
+},true);
+
+// find and load the 120 frames
+const ctx=$('photo').getContext('2d',{alpha:false});
+if(Math.min(screen.width,screen.height)<600){$('photo').width=1280;$('photo').height=720}
+function draw(img){ctx.drawImage(img,0,0,$('photo').width,$('photo').height);$('photo').dataset.src=img.getAttribute('src')}
+const get=src=>new Promise(ok=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+const sets={}; let time='day', loading=false;
+// first image appears at once; the rest load 6 at a time in the background
+async function load(kind){
+  const paths=[];
+  for(const d of kind==='day'?['frames/','frames/day/']:['frames/night/','frames/'])
+    for(const ext of ['webp','jpg','png'])paths.push(n=>`${d}Tower_1_${kind}_${n}.${ext}`);
+  if(kind==='day')for(const ext of ['webp','jpg','png'])paths.push(n=>`frames/${n}.${ext}`);
+  let path, first;
+  for(const p of paths){first=await get(p(frame));if(first){path=p;break}}
+  if(!path){$('msg').textContent=`${kind} images not found in the frames folder`;return null}
+  draw(first);
+  const list=Array(TOTAL); let next=0, done=0;
+  await Promise.all(Array.from({length:6},async()=>{
+    while(next<TOTAL){const i=next++;list[i]=await get(path(i+1));$('msg').textContent=`Preparing 360\u00b0 ${Math.round(++done/TOTAL*100)}%`}
+  }));
+  const missing=list.flatMap((v,i)=>v?[]:[i+1]);
+  if(missing.length){$('msg').textContent=`Missing ${kind} frames: `+missing.slice(0,8).join(', ');return null}
+  $('msg').textContent='';
+  return list;
+}
+async function setTime(next){
+  if(loading)return;
+  loading=true;
+  sets[next]??=await load(next)??undefined;
+  loading=false;
+  if(!sets[next])return;
+  time=next;frames=sets[next];
+  $('night').setAttribute('aria-pressed',time==='night');
+  show(frame);hint();
+}
+$('night').onclick=()=>setTime(time==='day'?'night':'day');
+setTime('day');
+// phones: start with filters closed, offer landscape
+if(matchMedia('(max-width:950px), (max-height:500px)').matches){$('panel').hidden=true;$('toggle').setAttribute('aria-pressed',false)}
+$('golandscape').onclick=async()=>{
+  try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}
+  catch(e){$('rtext').textContent='Turn your phone sideways (switch off rotation lock)'}
+};
+$('stay').onclick=()=>$('rotate').remove();
+</script>
