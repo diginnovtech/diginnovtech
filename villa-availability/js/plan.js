@@ -1,0 +1,22 @@
+const i=+Q.get('f')||0,f=FLOORS[i]||FLOORS[0],NS='http://www.w3.org/2000/svg';
+bar('villa.html?v='+villa.n,'Villa '+villa.n+(f.sample?' · sample plan':''),FLOORS.map((x,k)=>'<a class="btn '+(k==i?'on':'')+'" href="plan.html?v='+villa.n+'&f='+k+'">'+x.name+'</a>').join(''));
+const el=(t,a,to)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);to.append(e);return e};
+const enter=(e,id)=>open360(id,e);
+const click=(g,id)=>{g.setAttribute('tabindex',0);g.onclick=e=>enter(e,id);g.onkeydown=e=>e.key=='Enter'&&enter(e,id)};
+const flat=$('#flat'),text=(g,x,y,s)=>el('text',{x,y},g).textContent=s;
+EXTRAS.forEach(([n,x,y,w,h])=>{const g=el('g',{class:'room off'},flat);el('rect',{x,y,width:w,height:h},g);text(g,x+w/2,y+h/2,n);if(n=='Stairs')for(let s=y+14;s<y+h;s+=18)el('line',{x1:x,y1:s,x2:x+w,y2:s},g)});
+Object.entries(ROOMS).filter(([k,r])=>r.iso).forEach(([id,r])=>{const[x,y,w,h]=r.flat,g=el('g',{class:'room'},flat);el('rect',{x,y,width:w,height:h},g);text(g,x+w/2,y+h/2,r.name);text(g,x+w/2,y+h/2+20,'360°');click(g,id);
+const p=el('g',{class:'hot'},$('#iso')),[cx,cy]=r.iso;el('circle',{cx,cy,r:30,class:'ring'},p);el('circle',{cx,cy,r:22},p);text(p,cx,cy,'360');el('text',{x:cx,y:cy+48,class:'name'},p).textContent=r.name;click(p,id)});
+const strip=$('#strip');Object.entries(ROOMS).forEach(([id,r])=>{const b=document.createElement('button');b.innerHTML=`<img src="images/room-${id}.jpg" alt=""><span>${r.name}</span>`;b.onclick=e=>enter(e,id);strip.append(b)});
+const iso=$('#iso'),stage=$('#turn');
+let ang=0,tilt=0,vel=0,last=null,moved=0,busy=false;
+const paint=()=>{if(ISO_FRAMES){const n=((Math.round(ang/(360/ISO_FRAMES))%ISO_FRAMES)+ISO_FRAMES)%ISO_FRAMES;iso.querySelector('image').setAttribute('href',`images/turntable/${String(n+1).padStart(2,'0')}.jpg`);iso.classList.toggle('turned',n>0);return}
+stage.style.transform=`perspective(1400px) rotateX(${tilt}deg) rotate(${ang}deg)`;stage.style.setProperty('--back',-ang+'deg')};
+const loop=()=>{if(last===null){ang+=vel;vel*=.93}paint();if(last!==null||Math.abs(vel)>.05)requestAnimationFrame(loop);else busy=false};
+const wake=()=>{if(!busy){busy=true;requestAnimationFrame(loop)}};
+iso.onpointerdown=e=>{last=e;moved=0;vel=0;wake()};
+addEventListener('pointermove',e=>{if(!last)return;const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY;last=e;moved+=Math.abs(dx)+Math.abs(dy);vel=dx*.45;ang+=vel;tilt=Math.max(0,Math.min(45,tilt-dy*.2))});
+addEventListener('pointerup',()=>last=null);iso.addEventListener('click',e=>{if(moved>6)e.stopPropagation()},true);
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;['flat','iso'].forEach(k=>$('#'+k).toggleAttribute('hidden',m!=k));document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x==b));$('#hint').textContent=m=='iso'?'Drag to turn 360° · tap a room to step inside':'Tap a room to step inside in 360°';sessionStorage.setItem('plan',m)});
+const saved=sessionStorage.getItem('plan');if(saved=='flat'||saved=='iso')$(`.seg [data-m=${saved}]`).click();
+addEventListener('pageshow',()=>document.body.classList.remove('enter'));
