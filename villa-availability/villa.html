@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/app.css"><title>VIHARI — Villa</title></head><body class="sub full"><header id="bar"></header>
+<main><svg id="map" viewBox="0 0 1920 1080"><image href="images/villa.webp" width="1920" height="1080"/>
+<polygon class="f" data-f="2" points="490,138 1402,133 1350,212 1350,384 1385,384 1372,420 757,420 757,350 662,350 662,305 612,305"/>
+<polygon class="f" data-f="1" points="578,352 745,352 752,421 1372,421 1381,685 578,685"/>
+<polygon class="f" data-f="0" points="410,687 1393,687 1393,709 1357,711 1355,990 982,992 960,964 433,985 430,711 410,709"/></svg></main><div class="seg glass floors"><button data-i="0"><b>G</b><span>Ground</span></button><button data-i="1"><b>1</b><span>First</span></button><button data-i="2"><b>2</b><span>Second</span></button></div><div id="rotate"><div class="phone"></div><h2>Rotate your phone</h2><p>Landscape mode gives the full view.</p><button onclick="landscape()">Open in landscape</button></div><script src="js/data.js"></script><script src="js/common.js"></script><script>
+bar('index.html','Villa '+villa.n,'');fit($('#map'),[390,95,1030,905],true);
+/* each floor has a labelled, outlined area that can be tapped */
+const NS='http://www.w3.org/2000/svg',openFloor=(i,e)=>{document.querySelectorAll('.f').forEach(p=>p.classList.toggle('sel',p.dataset.f==i));go('plan.html?v='+villa.n+'&f='+i,e)};
+[[0,'G',830,740],[1,'1',975,462],[2,'2',1050,215]].forEach(([i,t,x,y])=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','badge');g.innerHTML=`<title>${FLOORS[i].name}</title><circle class="halo" cx="${x}" cy="${y}" r="34"/><circle cx="${x}" cy="${y}" r="30"/><text x="${x}" y="${y}">${t}</text>`;g.onclick=e=>openFloor(i,e);g.onpointerenter=()=>$(`.f[data-f="${i}"]`).classList.add('sel');g.onpointerleave=()=>$(`.f[data-f="${i}"]`).classList.remove('sel');$('#map').append(g)});
+document.querySelectorAll('.f').forEach(p=>{p.setAttribute('tabindex',0);p.onclick=e=>openFloor(+p.dataset.f,e);p.onkeydown=e=>e.key=='Enter'&&openFloor(+p.dataset.f)});
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>openFloor(+b.dataset.i,e));
+addEventListener('pageshow',()=>document.querySelectorAll('.f').forEach(p=>p.classList.remove('sel')));
+</script></body></html>
